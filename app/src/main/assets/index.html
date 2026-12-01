@@ -1,0 +1,162 @@
+from pathlib import Path
+
+html = r'''<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>لایتنر طلایی</title>
+<style>
+:root{--black:#000;--gold:#d4af37;--bright:#f5d76e;--line:#755b16;--dim:#a9872b}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#000;color:var(--gold);font-family:Tahoma,Arial,sans-serif}
+body{min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer}
+.app{max-width:1100px;margin:auto;padding:20px 18px 80px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:8px 0 18px}
+h1{font-size:30px;margin:0;color:var(--bright)}h1 span{color:var(--gold)}
+h2{color:var(--bright);font-size:19px;margin:0 0 14px}
+.muted{color:var(--dim);font-size:12px}.btn{background:#000;color:var(--bright);border:1px solid var(--gold);border-radius:10px;padding:11px 15px;font-weight:bold;transition:.16s}
+.btn:hover{background:#171205;border-color:var(--bright)}.primary{background:var(--gold);color:#000}.primary:hover{background:var(--bright);color:#000}
+.small{padding:6px 9px;font-size:12px}.panel,.study{background:#000;border:1px solid var(--line);border-radius:15px;padding:18px}
+.layout{display:grid;grid-template-columns:270px 1fr;gap:18px;margin-top:20px}
+.deck-list{display:grid;gap:8px;margin-top:14px}.deck{display:flex;align-items:center;gap:7px;border:1px solid #49390f;border-radius:9px;padding:9px}.deck.active{border-color:var(--bright)}
+.deck-name{flex:1;background:none;border:0;color:var(--bright);text-align:right;cursor:pointer}
+label{display:block;margin:12px 0 6px;font-size:13px}
+input,textarea,select{width:100%;background:#000;color:var(--bright);border:1px solid var(--line);border-radius:9px;padding:11px;outline:none}
+textarea{min-height:75px;resize:vertical}input:focus,textarea:focus,select:focus{border-color:var(--bright)}
+.main{display:grid;gap:16px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{text-align:center;border:1px solid var(--line);border-radius:10px;padding:12px}.stat b{display:block;font-size:24px;color:var(--bright);margin-bottom:4px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.full{grid-column:1/-1}
+.actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:20px}
+.cards{display:grid;gap:8px;margin-top:12px}.cardrow{border:1px solid #49390f;border-radius:9px;padding:10px;display:flex;gap:10px;align-items:center;justify-content:space-between}.cardrow div{overflow-wrap:anywhere}
+.empty{text-align:center;padding:18px;color:var(--dim)}.hidden{display:none!important}
+.screen{display:none}.screen.active{display:block}
+.study-screen{max-width:760px;margin:30px auto 0}.study-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.study-card{min-height:370px;border:1px solid var(--line);border-radius:20px;padding:28px 20px;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.pill{border:1px solid var(--line);border-radius:30px;padding:7px 14px;font-size:12px;margin-bottom:22px;color:var(--bright)}
+.question{font-size:clamp(25px,5vw,40px);line-height:1.7;overflow-wrap:anywhere;color:var(--bright)}
+.answer{font-size:clamp(21px,4vw,31px);line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:18px;color:var(--gold)}
+.study-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:25px}
+.feedback{min-height:25px;margin-top:17px;color:var(--bright);font-weight:bold}
+.progress{width:100%;max-width:440px;height:7px;border:1px solid var(--line);margin-top:17px;border-radius:9px;overflow:hidden}.progress div{height:100%;width:0;background:var(--gold)}
+.float-game{position:fixed;right:18px;bottom:18px;z-index:20;border-radius:50px;padding:13px 18px;box-shadow:0 0 22px #d4af3730}
+.footer{text-align:center;color:#755b16;font-size:11px;margin:22px 0}
+.backline{display:flex;align-items:center;gap:10px}
+#gameScreen{max-width:1000px;margin:0 auto;padding-top:15px}
+.game-head{text-align:center;margin:5px 0 22px}.game-head .eyebrow{color:var(--gold);font-size:12px;letter-spacing:2px;font-weight:bold}
+.game-head h2{font-size:clamp(30px,6vw,52px);margin:5px 0;color:var(--bright)}
+.game-layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:18px;align-items:start}
+.game-board-card,.game-side-card{background:#000;border:1px solid var(--line);border-radius:22px;padding:18px}
+.game-status{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:17px}
+.game-turn{font-weight:bold;display:flex;align-items:center;gap:9px}.turn-dot{width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 13px var(--gold)}
+.game-round{font-size:12px;border:1px solid var(--line);border-radius:25px;padding:7px 12px;color:var(--dim)}
+.game-board{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;max-width:550px;margin:auto;aspect-ratio:1}
+.game-cell{border:1px solid #755b16;border-radius:17px;background:#050505;display:grid;place-items:center;cursor:pointer;min-width:0;transition:.18s}
+.game-cell:hover:not(.filled){background:#110d02;border-color:var(--bright);transform:translateY(-2px)}
+.game-cell:disabled{cursor:default}.game-mark{font-size:clamp(52px,10vw,100px);font-weight:900;line-height:1;color:var(--gold);text-shadow:0 0 18px #d4af3766;animation:pop .25s ease-out}
+.game-cell.win{background:#171102;border-color:var(--bright);box-shadow:inset 0 0 20px #d4af3722,0 0 20px #d4af3733}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.game-controls{display:flex;flex-wrap:wrap;gap:9px;margin-top:19px;justify-content:center}
+.game-controls button,.game-side-card button,.game-side-card select{font:inherit;color:var(--bright);border:1px solid var(--line);background:#000;border-radius:11px;padding:10px 13px;cursor:pointer}
+.game-controls button.primary-game,.game-side-card button.primary-game{background:var(--gold);color:#000;border:0;font-weight:bold}
+.game-side{display:grid;gap:13px}.game-side-card h3{font-size:14px;color:var(--bright);margin:0 0 12px}
+.scoregrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.score{border:1px solid var(--line);border-radius:12px;text-align:center;padding:11px 3px}.score b{display:block;font-size:25px;color:var(--bright)}.score span{font-size:11px;color:var(--dim)}
+.game-option{margin-bottom:12px}.game-option label{display:block;color:var(--dim);font-size:12px;margin-bottom:6px}
+.playerline{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.playerline:last-child{border:0}
+.game-message{text-align:center;min-height:28px;margin-top:15px;font-weight:bold;color:var(--bright)}
+@media(max-width:760px){.layout,.game-layout{grid-template-columns:1fr}.app{padding:13px 12px 85px}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.game-board-card{padding:13px}.game-side{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){.game-side{grid-template-columns:1fr 1fr}.game-board{gap:7px}.game-cell{border-radius:12px}.study-card{min-height:330px;padding:20px 13px}}
+</style></head>
+<body>
+<div class="app">
+<header><div><h1>لایتنر <span>طلایی</span></h1><div class="muted">یادگیری با تمرین تا پاسخ درست • مشکی و طلایی</div></div>
+<div class="actions" style="margin:0"><button class="btn" id="exportBtn">ذخیره نسخه پشتیبان</button><button class="btn" id="importBtn">بازیابی اطلاعات</button><input id="fileInput" type="file" accept=".json,application/json" class="hidden"></div></header>
+<section id="homeScreen" class="screen active">
+<div class="layout">
+<aside class="panel"><h2>دسته‌ها / درس‌ها</h2><div class="muted">هر موضوعی خواستی بساز؛ مثل عربی، انگلیسی یا تاریخ.</div>
+<label for="deckInput">نام دسته جدید</label><input id="deckInput" placeholder="مثلاً عربی"><button class="btn primary" id="createDeck" style="width:100%;margin-top:9px">＋ ساخت دسته</button><div class="deck-list" id="deckList"></div></aside>
+<main class="main">
+<div class="stats"><div class="stat"><b id="total">۰</b><span class="muted">کارت‌های این دسته</span></div><div class="stat"><b id="remaining">۰</b><span class="muted">کارت‌های تمرین</span></div><div class="stat"><b id="correct">۰</b><span class="muted">درست‌های امروز</span></div></div>
+<section class="panel"><h2>ساخت کارت</h2><div class="formgrid"><div class="full"><label for="qInput">پرسش (روی کارت)</label><textarea id="qInput" placeholder="مثلاً: معنی واژه «کتاب» به عربی چیست؟"></textarea></div><div class="full"><label for="aInput">پاسخ (پشت کارت)</label><textarea id="aInput" placeholder="مثلاً: کِتاب"></textarea></div></div><button class="btn primary" id="addCard" style="margin-top:11px">＋ افزودن کارت</button><span class="muted" id="message" style="margin-right:10px"></span></section>
+<section class="panel"><h2>آماده‌ای تمرین کنی؟</h2><div class="muted">با زدن شروع تمرین، وارد صفحه جداگانه می‌شوی و کارت‌ها یکی‌یکی نمایش داده می‌شوند.</div><div class="actions"><button class="btn primary" id="startStudy">شروع تمرین امروز</button></div></section>
+<section class="panel"><h2>کارت‌های این دسته</h2><div class="muted">کارت‌های ساخته‌شده در دسته انتخابی</div><div class="cards" id="cardList"></div></section>
+</main></div></section>
+
+<section id="studyScreen" class="screen study-screen">
+<div class="study-top"><div class="backline"><button class="btn" id="backHome">← بازگشت</button><span class="pill" id="studyDeckName">تمرین</span></div><div class="muted" id="studyCounter"></div></div>
+<div class="study-card"><div class="question" id="questionView">آماده‌ای؟</div><div class="answer hidden" id="answerView"></div>
+<div class="study-actions" id="revealActions"><button class="btn primary" id="revealBtn">نمایش پاسخ</button></div>
+<div class="study-actions hidden" id="gradeActions"><button class="btn primary" id="correctBtn">درست جواب دادم ✓</button><button class="btn" id="wrongBtn">اشتباه جواب دادم ✕</button></div>
+<div class="feedback" id="feedback"></div><div class="progress"><div id="progressBar"></div></div></div>
+</section>
+
+<section id="gameScreen" class="screen">
+<div class="game-head"><div class="eyebrow">بازی استراحت</div><h2>دوز طلایی</h2><div class="muted">همان بازی دوز کلاسیک، با ظاهر مشکی و طلایی</div></div>
+<div class="game-layout">
+<main class="game-board-card"><div class="game-status"><div class="game-turn"><span class="turn-dot" id="turnDot"></span><span id="statusText">نوبت بازیکن X</span></div><div class="game-round" id="round">دور ۱</div></div>
+<div class="game-board" id="board" role="grid" aria-label="صفحه بازی دوز"></div><div class="game-message" id="gameMessage">حرکت اول را انجام بده!</div>
+<div class="game-controls"><button class="primary-game" id="restart">↻ شروع دوباره</button><button id="undo">↶ برگشت حرکت</button><button id="sound">🔊 صدا روشن</button></div></main>
+<aside class="game-side">
+<section class="game-side-card"><h3>🏆 امتیازات بازی</h3><div class="scoregrid"><div class="score"><b id="sx">۰</b><span>بازیکن X</span></div><div class="score"><b id="so">۰</b><span>بازیکن O</span></div><div class="score"><b id="sd">۰</b><span>مساوی</span></div></div></section>
+<section class="game-side-card"><h3>⚙️ تنظیمات مسابقه</h3><div class="game-option"><label for="mode">حالت بازی</label><select id="mode"><option value="ai">🤖 تک‌نفره با هوش مصنوعی</option><option value="two">👥 دونفره کنار هم</option></select></div><div class="game-option" id="difficultyBox"><label for="difficulty">قدرت هوش مصنوعی</label><select id="difficulty"><option value="easy">آسان</option><option value="medium" selected>حرفه‌ای</option><option value="hard">غیرقابل‌پیش‌بینی (سخت)</option></select></div><div class="game-option"><label for="starter">شروع‌کننده</label><select id="starter"><option value="X">بازیکن X</option><option value="O">بازیکن O</option></select></div><button id="newMatch" class="primary-game" style="width:100%">مسابقه جدید</button></section>
+<section class="game-side-card"><h3>🎮 بازیکنان</h3><div class="playerline"><span>✕ بازیکن X</span><span id="xrole">شما</span></div><div class="playerline"><span>◯ بازیکن O</span><span id="orole">هوش مصنوعی</span></div><p class="muted">در حالت دونفره، هر بازیکن به نوبت خانه‌ای را انتخاب می‌کند. در حالت تک‌نفره با هوش مصنوعی رقابت کن.</p></section>
+</aside></div><div class="actions"><button class="btn" id="backFromGame">بازگشت به لایتنر</button></div>
+</section>
+<div class="footer">لایتنر طلایی • اطلاعات روی همین دستگاه ذخیره می‌شود.</div>
+</div>
+<button class="btn primary float-game" id="openGame">🎮 بازی دوز</button>
+
+<script>
+const $=id=>document.getElementById(id),KEY='leitner_gold_v2';
+let data=load(),selected=null,queue=[],current=null,session=false,correctToday=0,initialCount=0,reviewed=0;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{decks:[]}}catch{return {decks:[]}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function makeId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function fa(n){return Number(n).toLocaleString('fa-IR')}
+function deck(){return data.decks.find(d=>d.id===selected)}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');$('openGame').classList.toggle('hidden',id==='gameScreen')}
+function render(){let list=$('deckList');list.innerHTML='';data.decks.forEach(d=>{let el=document.createElement('div');el.className='deck'+(d.id===selected?' active':'');let b=document.createElement('button');b.className='deck-name';b.textContent=d.name+' ('+d.cards.length+')';b.onclick=()=>selectDeck(d.id);let del=document.createElement('button');del.className='btn small';del.textContent='حذف';del.onclick=()=>deleteDeck(d.id);el.append(b,del);list.append(el)});
+let d=deck();$('total').textContent=fa(d?d.cards.length:0);$('remaining').textContent=fa(d?d.cards.length:0);$('correct').textContent=fa(correctToday);renderCards()}
+function selectDeck(id){selected=id;queue=[];current=null;session=false;correctToday=0;render()}
+function createDeck(){let name=$('deckInput').value.trim();if(!name)return alert('نام دسته را وارد کن.');let d={id:makeId(),name,cards:[]};data.decks.push(d);save();$('deckInput').value='';selectDeck(d.id)}
+function deleteDeck(id){let d=data.decks.find(x=>x.id===id);if(!confirm('دسته «'+d.name+'» و همه کارت‌هایش حذف شود؟'))return;data.decks=data.decks.filter(x=>x.id!==id);if(selected===id){selected=data.decks[0]?.id||null;queue=[];current=null;session=false}save();render()}
+function addCard(){let d=deck(),q=$('qInput').value.trim(),a=$('aInput').value.trim();if(!d)return alert('اول یک دسته بساز یا انتخاب کن.');if(!q||!a)return alert('پرسش و پاسخ را هر دو وارد کن.');d.cards.push({id:makeId(),q,a});save();$('qInput').value='';$('aInput').value='';$('message').textContent='کارت اضافه شد.';setTimeout(()=>$('message').textContent='',1500);render()}
+function renderCards(){let d=deck(),box=$('cardList');box.innerHTML='';if(!d||!d.cards.length){box.innerHTML='<div class="empty">هنوز کارتی اضافه نشده است.</div>';return}d.cards.forEach(c=>{let row=document.createElement('div');row.className='cardrow';let words=document.createElement('div');let strong=document.createElement('strong');strong.textContent=c.q;let ans=document.createElement('div');ans.className='muted';ans.textContent='پاسخ: '+c.a;words.append(strong,ans);let del=document.createElement('button');del.className='btn small';del.textContent='حذف';del.onclick=()=>{if(!confirm('این کارت حذف شود؟'))return;d.cards=d.cards.filter(x=>x.id!==c.id);queue=queue.filter(x=>x!==c.id);if(current?.id===c.id)current=null;save();renderCards();render();if(session&&!queue.length)finishStudy()};row.append(words,del);box.append(row)})}
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}}
+function startStudy(){let d=deck();if(!d||!d.cards.length)return alert('ابتدا در این دسته کارت بساز.');queue=d.cards.map(c=>c.id);shuffle(queue);initialCount=queue.length;correctToday=0;reviewed=0;session=true;showScreen('studyScreen');$('studyDeckName').textContent=d.name;nextCard()}
+function nextCard(){let d=deck();if(!d||!queue.length){finishStudy();return}let cid=queue.shift();current=d.cards.find(c=>c.id===cid);if(!current){nextCard();return}$('questionView').textContent=current.q;$('answerView').textContent=current.a;$('answerView').classList.add('hidden');$('revealActions').classList.remove('hidden');$('gradeActions').classList.add('hidden');$('feedback').textContent='';updateStudyProgress()}
+function reveal(){if(!session||!current)return;$('answerView').classList.remove('hidden');$('revealActions').classList.add('hidden');$('gradeActions').classList.remove('hidden')}
+function grade(ok){if(!session||!current)return;let card=current;reviewed++;if(ok){correctToday++;$('feedback').textContent='آفرین! پاسخ درست بود.'}else{queue.push(card.id);$('feedback').textContent='این کارت دوباره در همین تمرین نمایش داده می‌شود.'}current=null;$('remaining').textContent=fa(queue.length);$('correct').textContent=fa(correctToday);updateStudyProgress();setTimeout(nextCard,550)}
+function updateStudyProgress(){let done=correctToday,all=initialCount||1;$('studyCounter').textContent=`درست: ${fa(done)} از ${fa(all)} • باقی‌مانده: ${fa(queue.length)}`;$('progressBar').style.width=Math.min(100,done/all*100)+'%'}
+function finishStudy(){session=false;current=null;$('questionView').textContent='آفرین! تمرین امروز تمام شد.';$('answerView').classList.add('hidden');$('revealActions').classList.add('hidden');$('gradeActions').classList.add('hidden');$('feedback').textContent=`همه ${fa(initialCount)} کارت را درست جواب دادی. خسته نباشی!`;$('studyCounter').textContent=`پاسخ درست: ${fa(correctToday)} از ${fa(initialCount)}`;$('progressBar').style.width='100%';$('remaining').textContent='۰'}
+$('createDeck').onclick=createDeck;$('addCard').onclick=addCard;$('startStudy').onclick=startStudy;$('revealBtn').onclick=reveal;$('correctBtn').onclick=()=>grade(true);$('wrongBtn').onclick=()=>grade(false);$('backHome').onclick=()=>{showScreen('homeScreen');render()};$('openGame').onclick=()=>{showScreen('gameScreen');if(!gameStarted)initGame()};$('backFromGame').onclick=()=>showScreen('homeScreen');
+$('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='leitner-gold-backup.json';a.click();URL.revokeObjectURL(url)};
+$('importBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.decks))throw 0;data=x;selected=data.decks[0]?.id||null;save();render();alert('اطلاعات با موفقیت بازیابی شد.')}catch{alert('فایل انتخاب‌شده معتبر نیست.')}};r.readAsText(f);e.target.value=''};
+selected=data.decks[0]?.id||null;render();
+
+// Tic-tac-toe: gameplay and controls follow the supplied game; only its visual palette is black and gold.
+const boardEl=$('board'),wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let cells=Array(9).fill(''),turn='X',over=false,history=[],scores={X:0,O:0,D:0},round=1,sound=true,aiTimer=null,audioCtx,gameStarted=false;
+function beep(freq=440,duration=.08,type='sine'){if(!sound)return;try{audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.055,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+duration)}catch(e){}}
+function gameToast(t){$('gameMessage').textContent=t}
+function makeBoard(){boardEl.innerHTML='';for(let i=0;i<9;i++){let b=document.createElement('button');b.className='game-cell';b.setAttribute('role','gridcell');b.setAttribute('aria-label',`خانه ${i+1}`);b.addEventListener('click',()=>play(i));boardEl.appendChild(b)}renderGame()}
+function isAIturn(){return $('mode').value==='ai'&&turn==='O'}
+function winner(a){for(const line of wins)if(a[line[0]]&&a[line[0]]===a[line[1]]&&a[line[1]]===a[line[2]])return {player:a[line[0]],line};if(a.every(Boolean))return {player:'D',line:[]};return null}
+function renderGame(){[...boardEl.children].forEach((b,i)=>{b.className='game-cell'+(cells[i]?' filled':'');b.innerHTML=cells[i]?`<span class="game-mark">${cells[i]==='X'?'✕':'◯'}</span>`:'';b.disabled=!!cells[i]||over||isAIturn()});if(!over){$('statusText').textContent=isAIturn()?'هوش مصنوعی در حال فکر کردن…':`نوبت بازیکن ${turn}`;$('turnDot').style.background='var(--gold)';$('turnDot').style.boxShadow='0 0 13px var(--gold)'}$('round').textContent='دور '+round}
+function play(i){if(over||cells[i]||isAIturn())return;move(i);if(!over&&isAIturn())aiTimer=setTimeout(aiMove,460)}
+function move(i){history.push({cells:[...cells],turn});cells[i]=turn;beep(turn==='X'?570:390,.09);let res=winner(cells);if(res){over=true;if(res.player==='D'){scores.D++;gameToast('🤝 بازی مساوی شد!')}else{scores[res.player]++;gameToast(`🏆 بازیکن ${res.player} برنده شد!`);res.line.forEach(n=>boardEl.children[n].classList.add('win'));beep(760,.25,'triangle')}updateScores()}else{turn=turn==='X'?'O':'X';gameToast(isAIturn()?'هوش مصنوعی دارد فکر می‌کند…':'حرکت بعدی را انتخاب کن')}renderGame()}
+function updateScores(){$('sx').textContent=fa(scores.X);$('so').textContent=fa(scores.O);$('sd').textContent=fa(scores.D)}
+function aiMove(){if(over||!isAIturn())return;let empty=cells.map((v,i)=>v?null:i).filter(v=>v!==null),level=$('difficulty').value,choice;if(level==='easy')choice=empty[Math.floor(Math.random()*empty.length)];else if(level==='medium'){choice=bestTactical();if(choice==null)choice=empty[Math.floor(Math.random()*empty.length)]}else choice=minimaxRoot();if(choice!=null)move(choice)}
+function bestTactical(){for(const p of ['O','X'])for(const i of cells.map((v,i)=>v?null:i).filter(v=>v!==null)){let a=[...cells];a[i]=p;if(winner(a)?.player===p)return i}if(!cells[4])return 4;let corners=[0,2,6,8].filter(i=>!cells[i]);if(corners.length)return corners[Math.floor(Math.random()*corners.length)];return null}
+function minimax(a,player,depth){let r=winner(a);if(r)return r.player==='O'?10-depth:r.player==='X'?depth-10:0;let vals=[];for(let i=0;i<9;i++)if(!a[i]){a[i]=player;vals.push(minimax(a,player==='O'?'X':'O',depth+1));a[i]=''}return player==='O'?Math.max(...vals):Math.min(...vals)}
+function minimaxRoot(){let best=-Infinity,opts=[];for(let i=0;i<9;i++)if(!cells[i]){cells[i]='O';let v=minimax(cells,'X',0);cells[i]='';if(v>best){best=v;opts=[i]}else if(v===best)opts.push(i)}return opts[Math.floor(Math.random()*opts.length)]}
+function resetRound(){clearTimeout(aiTimer);cells=Array(9).fill('');history=[];over=false;turn=$('starter').value;round++;gameToast('حرکت اول را انجام بده!');renderGame();if(isAIturn())aiTimer=setTimeout(aiMove,500)}
+function undo(){clearTimeout(aiTimer);if(!history.length)return;let count=$('mode').value==='ai'&&history.length>=2?2:1;while(count--&&history.length){let prev=history.pop();cells=prev.cells;turn=prev.turn}over=false;gameToast('یک حرکت به عقب برگشتی.');renderGame()}
+function initGame(){if(gameStarted)return;gameStarted=true;makeBoard();$('orole').textContent='هوش مصنوعی'}
+$('restart').onclick=()=>resetRound();$('newMatch').onclick=()=>{scores={X:0,O:0,D:0};updateScores();round=0;resetRound();$('orole').textContent=$('mode').value==='ai'?'هوش مصنوعی':'بازیکن دوم'};
+$('undo').onclick=undo;$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'🔊 صدا روشن':'🔇 صدا خاموش';if(sound)beep(600)};
+$('mode').onchange=()=>{$('difficultyBox').style.display=$('mode').value==='ai'?'block':'none';$('orole').textContent=$('mode').value==='ai'?'هوش مصنوعی':'بازیکن دوم';round=0;resetRound()};
+$('difficulty').onchange=()=>gameToast('سطح هوش مصنوعی تغییر کرد');$('starter').onchange=()=>{round=0;resetRound()};
+</script></body></html>'''
+out=Path("/mnt/data/leitner_gold_plus_tic_tac_toe.html")
+out.write_text(html,encoding="utf-8")
+print(f"ساخته شد: {out} | {out.stat().st_size:,} بایت")
